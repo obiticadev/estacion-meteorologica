@@ -1,4 +1,6 @@
-"""Consulta la previsión semanal de varias ciudades mediante Open-Meteo."""
+"""
+Consulta la previsión semanal de varias ciudades mediante Open-Meteo.
+"""
 
 import requests
 import matplotlib.pyplot as plt
@@ -31,10 +33,41 @@ DESCRIPCION_TIEMPO = {
 }
 
 
+def normalizar_ciudades(texto):
+    """
+    Limpia los nombres de las ciudades.
+
+    Recibe texto separado por comas y devuelve una lista en minúsculas sin repetidos.
+    """
+    nombres = []
+    for nombre in texto.split(","):
+        nombre = nombre.strip().lower()
+        if nombre and nombre not in nombres:
+            nombres.append(nombre)
+    return nombres
+
+
 def main():
-    """Inicia el programa sin recibir parámetros; devuelve None."""
+    """
+    Pide las ciudades y prepara la consulta.
+
+    No recibe parámetros y devuelve None.
+    """
     print("ESTACIÓN METEOROLÓGICA")
     print(f"Previsión de {DIAS_PREVISION} días · Open-Meteo")
+
+    # Unificar los nombres antes de añadir ciudades y comprobar el límite.
+    texto = input("\nCiudades adicionales (separadas por comas; Enter para omitir): ")
+    adicionales = normalizar_ciudades(texto)
+    print(f"Ciudades adicionales limpias: {adicionales}")
+    nombres = normalizar_ciudades(",".join(CIUDADES_INICIALES))
+    for nombre in adicionales:
+        if nombre not in nombres:
+            if len(nombres) < MAX_CIUDADES:
+                nombres.append(nombre)
+            else:
+                print(f"AVISO: se omite '{nombre}'; el máximo es {MAX_CIUDADES} ciudades.")
+    print(f"Ciudades a consultar: {', '.join(nombres)}")
     return None
 
 
