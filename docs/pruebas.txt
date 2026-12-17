@@ -1,0 +1,104 @@
+PRUEBAS DE LA ESTACIÓN METEOROLÓGICA — 17/12/2026
+Python 3.14.8. API real de Open-Meteo. Entradas y salidas capturadas.
+En las pruebas con datos se usó el backend Agg para guardar los gráficos.
+La llamada final a show se comprobó sin abrir ventanas, porque falta Tk
+en el sistema. Las dos imágenes adjuntas corresponden a la prueba 1.
+
+1. EJECUCIÓN NORMAL
+Entrada de ciudades: vacía. Búsqueda: NUBO. Peticiones: 10.
+
+ESTACIÓN METEOROLÓGICA
+Previsión de 7 días · Open-Meteo
+
+Ciudades adicionales (separadas por comas; Enter para omitir):
+Ciudades adicionales limpias: []
+Ciudades a consultar: santiago de compostela, madrid, barcelona, sevilla, bilbao
+
+RANKING POR TEMPERATURA MEDIA DE LA SEMANA
+------------------------------------------------------------------------------------------------
+1. Sevilla                   media  12.6 °C | mín   6.1 | máx  19.3 | lluvia  23.2 mm
+2. Bilbao                    media  12.0 °C | mín   9.2 | máx  16.5 | lluvia 104.9 mm
+3. Barcelona                 media  11.0 °C | mín   2.4 | máx  17.4 | lluvia  25.9 mm
+4. Santiago de Compostela    media  10.8 °C | mín   6.7 | máx  14.6 | lluvia  51.8 mm
+5. Madrid                    media   8.5 °C | mín   4.4 | máx  14.1 | lluvia  20.7 mm
+
+Buscar tiempo en Sevilla (Enter para ver todos los días): NUBO
+Búsqueda «NUBO» en Sevilla: 1 día(s) → 21/12/2026
+
+RESUMEN
+Obtenidas: 5 | No encontradas: []
+Más cálida: Sevilla (12.6 °C)
+Más fría: Madrid (8.5 °C)
+Más lluviosa: Bilbao (104.9 mm)
+Día más lluvioso en Bilbao: 23/12/2026 (38.4 mm)
+
+TIEMPO DURANTE LA SEMANA EN SEVILLA
+Tormenta: 17/12/2026
+Chubascos: 18/12/2026, 19/12/2026
+Nublado: 20/12/2026
+Parcialmente nuboso: 21/12/2026
+Niebla: 22/12/2026
+Mayormente despejado: 23/12/2026
+
+Gráficos guardados: comparativa.png y detalle_Sevilla.png.
+
+2. ENTRADA CON RUIDO
+Entrada:   Sevilla , MADRID,, A Coruña , ciudadinventada
+Búsqueda: NUBO. Peticiones: 13.
+
+ESTACIÓN METEOROLÓGICA
+Previsión de 7 días · Open-Meteo
+
+Ciudades adicionales (separadas por comas; Enter para omitir):   Sevilla , MADRID,, A Coruña , ciudadinventada
+Ciudades adicionales limpias: ['sevilla', 'madrid', 'a coruña', 'ciudadinventada']
+Ciudades a consultar: santiago de compostela, madrid, barcelona, sevilla, bilbao, a coruña, ciudadinventada
+AVISO: no se ha podido obtener la previsión de 'ciudadinventada'.
+
+RANKING POR TEMPERATURA MEDIA DE LA SEMANA
+------------------------------------------------------------------------------------------------
+1. Sevilla                   media  12.6 °C | mín   6.1 | máx  19.3 | lluvia  23.2 mm
+2. La Coruña                 media  12.5 °C | mín   5.4 | máx  16.1 | lluvia  50.6 mm
+3. Bilbao                    media  12.0 °C | mín   9.2 | máx  16.5 | lluvia 104.9 mm
+4. Barcelona                 media  11.0 °C | mín   2.4 | máx  17.4 | lluvia  25.9 mm
+5. Santiago de Compostela    media  10.8 °C | mín   6.7 | máx  14.6 | lluvia  51.8 mm
+6. Madrid                    media   8.5 °C | mín   4.4 | máx  14.1 | lluvia  20.7 mm
+
+Buscar tiempo en Sevilla (Enter para ver todos los días): NUBO
+Búsqueda «NUBO» en Sevilla: 1 día(s) → 21/12/2026
+
+RESUMEN
+Obtenidas: 6 | No encontradas: ['ciudadinventada']
+Más cálida: Sevilla (12.6 °C)
+Más fría: Madrid (8.5 °C)
+Más lluviosa: Bilbao (104.9 mm)
+Día más lluvioso en Bilbao: 23/12/2026 (38.4 mm)
+
+TIEMPO DURANTE LA SEMANA EN SEVILLA
+Tormenta: 17/12/2026
+Chubascos: 18/12/2026, 19/12/2026
+Nublado: 20/12/2026
+Parcialmente nuboso: 21/12/2026
+Niebla: 22/12/2026
+Mayormente despejado: 23/12/2026
+
+Gráficos guardados: comparativa.png y detalle_Sevilla.png.
+
+3. SIN CONEXIÓN
+Proceso ejecutado con unshare -Urn, sin acceso a la red.
+Entrada de ciudades: vacía. Código de salida: 0. Sin salida de error.
+No se solicitaron búsquedas ni se generaron gráficos.
+
+ESTACIÓN METEOROLÓGICA
+Previsión de 7 días · Open-Meteo
+
+Ciudades adicionales (separadas por comas; Enter para omitir): Ciudades adicionales limpias: []
+Ciudades a consultar: santiago de compostela, madrid, barcelona, sevilla, bilbao
+AVISO: no se ha podido obtener la previsión de 'santiago de compostela'.
+AVISO: no se ha podido obtener la previsión de 'madrid'.
+AVISO: no se ha podido obtener la previsión de 'barcelona'.
+AVISO: no se ha podido obtener la previsión de 'sevilla'.
+AVISO: no se ha podido obtener la previsión de 'bilbao'.
+ERROR: no se ha obtenido ninguna ciudad. Comprueba la conexión e inténtalo de nuevo.
+
+Para el vídeo y la comprobación literal del enunciado, repetir la prueba 3
+desactivando la conexión del equipo y comprobar las ventanas con Tk instalado.
