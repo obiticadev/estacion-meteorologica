@@ -47,6 +47,46 @@ def normalizar_ciudades(texto):
     return nombres
 
 
+def buscar_ciudad(nombre):
+    """
+    Localiza una ciudad mediante Open-Meteo.
+
+    Recibe su nombre y devuelve el primer resultado o None si no se puede obtener.
+    """
+    parametros = {"name": nombre, "count": 1, "language": "es"}
+    try:
+        respuesta = requests.get(URL_GEOCODING, params=parametros, timeout=10)
+        if respuesta.status_code == 200:
+            resultados = respuesta.json().get("results")
+            if resultados:
+                return resultados[0]
+    except requests.exceptions.RequestException:
+        return None
+    return None
+
+
+def descargar_prevision(latitud, longitud):
+    """
+    Descarga los datos diarios de la previsión semanal.
+
+    Recibe latitud y longitud y devuelve el diccionario de la API o None si falla.
+    """
+    parametros = {
+        "latitude": latitud,
+        "longitude": longitud,
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
+        "timezone": "auto",
+        "forecast_days": DIAS_PREVISION,
+    }
+    try:
+        respuesta = requests.get(URL_PREVISION, params=parametros, timeout=10)
+        if respuesta.status_code == 200:
+            return respuesta.json()
+    except requests.exceptions.RequestException:
+        return None
+    return None
+
+
 def main():
     """
     Pide las ciudades y prepara la consulta.
