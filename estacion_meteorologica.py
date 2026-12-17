@@ -277,6 +277,49 @@ def mostrar_resumen(ordenadas, no_encontradas):
     return None
 
 
+def color_temperatura(temperatura):
+    """
+    Elige un color según una temperatura recibida en grados Celsius.
+
+    Devuelve un nombre de color reconocido por matplotlib.
+    """
+    if temperatura >= 30:
+        return "red"
+    elif temperatura >= 20:
+        return "orange"
+    elif temperatura >= 10:
+        return "green"
+    else:
+        return "deepskyblue"
+
+
+def grafico_comparativo(ciudades):
+    """
+    Prepara el gráfico de barras con la temperatura media de cada ciudad.
+
+    Recibe las fichas y guarda comparativa.png sin mostrar ventanas. Devuelve None.
+    """
+    nombres = []
+    medias = []
+    colores = []
+    for ficha in ranking(ciudades):
+        media = temperatura_media(ficha)
+        nombres.append(ficha["nombre"])
+        medias.append(media)
+        colores.append(color_temperatura(media))
+
+    plt.figure(figsize=(10, 6))
+    plt.bar(nombres, medias, color=colores, width=0.6)
+    plt.title("Temperatura media de la semana", loc="left", fontweight="bold", pad=18)
+    plt.ylabel("Temperatura media (°C)")
+    plt.xticks(rotation=20, ha="right")
+    plt.grid(axis="y", alpha=0.2)
+    plt.gca().set_axisbelow(True)
+    plt.tight_layout()
+    plt.savefig("comparativa.png", dpi=150)
+    return None
+
+
 def main():
     """
     Consulta las ciudades y coordina el informe de sus previsiones.
@@ -333,6 +376,11 @@ def main():
     else:
         print(f"AVISO: no hay días que coincidan con «{texto}» en {calida['nombre']}.")
     mostrar_resumen(ordenadas, no_encontradas)
+
+    # Guardar las figuras antes de abrir sus ventanas, después del informe.
+    grafico_comparativo(ciudades)
+    print("\nGráfico guardado en comparativa.png.")
+    plt.show()
     return None
 
 
