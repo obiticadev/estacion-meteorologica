@@ -87,9 +87,58 @@ def descargar_prevision(latitud, longitud):
     return None
 
 
+def formatear_fecha(fecha_iso):
+    """
+    Cambia el orden de los componentes de una fecha.
+
+    Recibe una cadena año-mes-día y devuelve la cadena día/mes/año.
+    """
+    anio, mes, dia = fecha_iso.split("-")
+    return dia + "/" + mes + "/" + anio
+
+
+def construir_ficha(ciudad, prevision):
+    """
+    Transforma los diccionarios de ciudad y previsión en una ficha propia.
+
+    Devuelve la ficha con sus días o None si faltan datos de la previsión.
+    """
+    datos = prevision.get("daily") or {}
+    fechas = datos.get("time") or []
+    if not fechas:
+        return None
+
+    # Las listas deben tener un valor por fecha antes de recorrerlas por índice.
+    for clave in [
+        "weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_sum"
+    ]:
+        valores = datos.get(clave) or []
+        if len(valores) != len(fechas) or None in valores:
+            return None
+
+    dias = []
+    for i in range(len(fechas)):
+        dia = {
+            "fecha": formatear_fecha(fechas[i]),
+            "tmax": datos["temperature_2m_max"][i],
+            "tmin": datos["temperature_2m_min"][i],
+            "lluvia": datos["precipitation_sum"][i],
+            "tiempo": DESCRIPCION_TIEMPO.get(datos["weather_code"][i], "Sin descripción"),
+        }
+        dias.append(dia)
+
+    return {
+        "nombre": ciudad["name"],
+        "pais": ciudad.get("country", "Desconocido"),
+        "region": ciudad.get("admin1", ""),
+        "coordenadas": (round(ciudad["latitude"], 2), round(ciudad["longitude"], 2)),
+        "dias": dias,
+    }
+
+
 def main():
     """
-    Pide las ciudades y prepara la consulta.
+    Pide las ciudades y reúne las fichas de sus previsiones.
 
     No recibe parámetros y devuelve None.
     """
@@ -108,6 +157,30 @@ def main():
             else:
                 print(f"AVISO: se omite '{nombre}'; el máximo es {MAX_CIUDADES} ciudades.")
     print(f"Ciudades a consultar: {', '.join(nombres)}")
+
+    # Consultar cada ciudad una sola vez y conservar también los nombres fallidos.
+    ciudades = []
+    no_encontradas = []
+    for nombre in nombres:
+        ciudad = buscar_ciudad(nombre)
+        ficha = None
+        if ciudad is not None:
+            prevision = descargar_prevision(ciudad["latitude"], ciudad["longitude"])
+            if prevision is not None:
+                ficha = construir_ficha(ciudad, prevision)
+        if ficha is None:
+            no_encontradas.append(nombre)
+            print(f"AVISO: no se ha podido obtener la previsión de '{nombre}'.")
+        else:
+            ciudades.append(ficha)
+
+    if not ciudades:
+        print("ERROR: no se ha obtenido ninguna ciudad. Comprueba la conexión e inténtalo de nuevo.")
+        return None
+
+    print(f"\nObtenidas: {len(ciudades)} | No encontradas: {no_encontradas}")
+    for ficha in ciudades:
+        print(f"{ficha['nombre']}: {len(ficha['dias'])} días de previsión.")
     return None
 
 
