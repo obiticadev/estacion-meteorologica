@@ -1,11 +1,4 @@
-PRUEBAS DE LA ESTACIÓN METEOROLÓGICA — 17/12/2026
-Python 3.14.8. API real de Open-Meteo. Entradas y salidas capturadas.
-En las pruebas con datos se usó el backend Agg para guardar los gráficos.
-La llamada final a show se comprobó sin abrir ventanas, porque falta Tk
-en el sistema. Las dos imágenes adjuntas corresponden a la prueba 1.
-
-1. EJECUCIÓN NORMAL
-Entrada de ciudades: vacía. Búsqueda: NUBO. Peticiones: 10.
+CON CONEXIÓN
 
 ESTACIÓN METEOROLÓGICA
 Previsión de 7 días · Open-Meteo
@@ -42,9 +35,7 @@ Mayormente despejado: 23/12/2026
 
 Gráficos guardados: comparativa.png y detalle_Sevilla.png.
 
-2. ENTRADA CON RUIDO
-Entrada:   Sevilla , MADRID,, A Coruña , ciudadinventada
-Búsqueda: NUBO. Peticiones: 13.
+CON RUIDO
 
 ESTACIÓN METEOROLÓGICA
 Previsión de 7 días · Open-Meteo
@@ -83,10 +74,7 @@ Mayormente despejado: 23/12/2026
 
 Gráficos guardados: comparativa.png y detalle_Sevilla.png.
 
-3. SIN CONEXIÓN
-Proceso ejecutado con unshare -Urn, sin acceso a la red.
-Entrada de ciudades: vacía. Código de salida: 0. Sin salida de error.
-No se solicitaron búsquedas ni se generaron gráficos.
+SIN CONEXIÓN
 
 ESTACIÓN METEOROLÓGICA
 Previsión de 7 días · Open-Meteo
@@ -99,6 +87,3 @@ AVISO: no se ha podido obtener la previsión de 'barcelona'.
 AVISO: no se ha podido obtener la previsión de 'sevilla'.
 AVISO: no se ha podido obtener la previsión de 'bilbao'.
 ERROR: no se ha obtenido ninguna ciudad. Comprueba la conexión e inténtalo de nuevo.
-
-Para el vídeo y la comprobación literal del enunciado, repetir la prueba 3
-desactivando la conexión del equipo y comprobar las ventanas con Tk instalado.

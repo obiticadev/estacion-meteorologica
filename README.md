@@ -2,6 +2,24 @@
 
 Programa de consola en Python que consulta la previsión de siete días de varias ciudades con [Open-Meteo](https://open-meteo.com/). Muestra un ranking por temperatura media, resúmenes de lluvia y dos gráficos con matplotlib.
 
+## Vídeo de demostración
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="https://github.com/obiticadev/estacion-meteorologica/raw/main/docs/video/estacion-meteorologica.mp4">
+        <img src="docs/img/demo.gif" alt="Ejecución normal con la ciudad NUBO, ranking semanal y apertura de los dos gráficos" width="760">
+      </a>
+      <br>
+      <sub><b>Ejecución normal</b> · ranking de seis ciudades y apertura de los dos gráficos de matplotlib. Pulsa la animación para descargar el vídeo completo.</sub>
+    </td>
+  </tr>
+</table>
+
+[Descargar el vídeo de demostración (MP4)](https://github.com/obiticadev/estacion-meteorologica/raw/main/docs/video/estacion-meteorologica.mp4) · también en [docs/video/](docs/video/estacion-meteorologica.mp4)
+
+El vídeo recoge la preparación del entorno virtual, la comprobación de la red, la ejecución normal con los PNG generados, la entrada con ruido y una ciudad inexistente, la ejecución sin conexión y la recuperación de la red.
+
 ## Instalación
 
 Necesitas Python con pip, conexión a internet y un entorno gráfico para abrir las ventanas. Probado con Python 3.14.8.
@@ -59,13 +77,27 @@ Las entradas y salidas completas están en [docs/pruebas.txt](docs/pruebas.txt).
 | Con ruido | `  Sevilla , MADRID,, A Coruña , ciudadinventada` | Seis ciudades, sin repetir Madrid ni Sevilla, y aviso de ciudad inexistente. |
 | Sin red | Enter | Avisos, mensaje `ERROR:` y salida normal sin generar gráficos. |
 
-La prueba sin red se realizó aislando el proceso con `unshare -Urn`, sin desconectar el equipo. Las pruebas gráficas usaron el backend Agg para guardar y revisar las imágenes, comprobando la llamada final a `show()` sin abrir ventanas. En el equipo de prueba falta Tk, por lo que queda pendiente comprobar las ventanas con esa dependencia instalada. Para el vídeo, repetir también el caso sin conexión desactivando la conexión del equipo, como pide el enunciado.
-
 Estas imágenes corresponden a la ejecución normal del 17/12/2026:
 
-![Temperatura media de las cinco ciudades](docs/img/comparativa.png)
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="docs/img/comparativa.png" alt="Temperatura media de las cinco ciudades" width="760">
+      <br>
+      <sub><b>comparativa.png</b> · temperatura media de la semana por ciudad, ordenada de mayor a menor.</sub>
+    </td>
+  </tr>
+</table>
 
-![Temperaturas y lluvia de Sevilla](docs/img/detalle_Sevilla.png)
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="docs/img/detalle_Sevilla.png" alt="Temperaturas y lluvia de Sevilla" width="760">
+      <br>
+      <sub><b>detalle_Sevilla.png</b> · máximas, mínimas y lluvia diaria de la ciudad más cálida.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Datos
 
