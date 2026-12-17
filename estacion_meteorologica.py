@@ -320,6 +320,52 @@ def grafico_comparativo(ciudades):
     return None
 
 
+def grafico_detalle(ficha):
+    """
+    Prepara las temperaturas y la lluvia diaria de una ciudad.
+
+    Recibe una ficha y guarda detalle_<nombre>.png sin mostrar ventanas.
+    Devuelve None.
+    """
+    fechas = []
+    maximas = []
+    minimas = []
+    lluvia = []
+    for dia in ficha["dias"]:
+        fechas.append(dia["fecha"][:5])
+        maximas.append(dia["tmax"])
+        minimas.append(dia["tmin"])
+        lluvia.append(dia["lluvia"])
+
+    # Compartir las fechas y separar las escalas de temperatura y precipitación.
+    figura, eje_temperatura = plt.subplots(figsize=(10, 6))
+    eje_temperatura.plot(fechas, maximas, color="red", marker="o", label="Máxima")
+    eje_temperatura.plot(fechas, minimas, color="blue", marker="o", label="Mínima")
+    eje_temperatura.set_ylabel("Temperatura (°C)")
+    eje_temperatura.margins(y=0.25)
+    eje_temperatura.grid(axis="y", alpha=0.2)
+    eje_temperatura.set_axisbelow(True)
+    eje_temperatura.legend(loc="upper left")
+
+    eje_lluvia = eje_temperatura.twinx()
+    eje_lluvia.bar(fechas, lluvia, color="deepskyblue", alpha=0.3, label="Lluvia")
+    eje_lluvia.set_ylabel("Lluvia (mm)")
+    eje_lluvia.set_ylim(bottom=0)
+    eje_lluvia.legend(loc="upper right")
+
+    latitud, longitud = ficha["coordenadas"]
+    ubicacion = ficha["pais"]
+    if ficha["region"]:
+        ubicacion = ficha["region"] + ", " + ubicacion
+    eje_temperatura.set_title(
+        f"Previsión semanal de {ficha['nombre']}\n{ubicacion} · {latitud}, {longitud}",
+        loc="left", fontweight="bold", pad=18,
+    )
+    figura.tight_layout()
+    plt.savefig(f"detalle_{ficha['nombre']}.png", dpi=150)
+    return None
+
+
 def main():
     """
     Consulta las ciudades y coordina el informe de sus previsiones.
@@ -379,7 +425,8 @@ def main():
 
     # Guardar las figuras antes de abrir sus ventanas, después del informe.
     grafico_comparativo(ciudades)
-    print("\nGráfico guardado en comparativa.png.")
+    grafico_detalle(calida)
+    print(f"\nGráficos guardados: comparativa.png y detalle_{calida['nombre']}.png.")
     plt.show()
     return None
 
