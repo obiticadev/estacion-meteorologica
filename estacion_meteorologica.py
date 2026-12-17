@@ -136,9 +136,150 @@ def construir_ficha(ciudad, prevision):
     }
 
 
+def temperatura_media(ficha):
+    """
+    Calcula la media semanal de las temperaturas medias diarias.
+
+    Recibe una ficha con días y devuelve la media redondeada a un decimal.
+    """
+    total = 0
+    for dia in ficha["dias"]:
+        total += (dia["tmax"] + dia["tmin"]) / 2
+    return round(total / len(ficha["dias"]), 1)
+
+
+def extremos_semana(ficha):
+    """
+    Busca los extremos de temperatura de la semana.
+
+    Recibe una ficha con días y devuelve la tupla (mínima, máxima).
+    """
+    minima = ficha["dias"][0]["tmin"]
+    maxima = ficha["dias"][0]["tmax"]
+    for dia in ficha["dias"]:
+        if dia["tmin"] < minima:
+            minima = dia["tmin"]
+        if dia["tmax"] > maxima:
+            maxima = dia["tmax"]
+    return minima, maxima
+
+
+def lluvia_total(ficha):
+    """
+    Suma la lluvia de la semana.
+
+    Recibe una ficha y devuelve los milímetros acumulados con un decimal.
+    """
+    total = 0
+    for dia in ficha["dias"]:
+        total += dia["lluvia"]
+    return round(total, 1)
+
+
+def dia_mas_lluvioso(ficha):
+    """
+    Busca el día con más lluvia de una ficha con días.
+
+    Devuelve la tupla (fecha, lluvia). En caso de empate, conserva el primer día.
+    """
+    mas_lluvioso = ficha["dias"][0]
+    for dia in ficha["dias"]:
+        if dia["lluvia"] > mas_lluvioso["lluvia"]:
+            mas_lluvioso = dia
+    return mas_lluvioso["fecha"], round(mas_lluvioso["lluvia"], 1)
+
+
+def agrupar_por_tiempo(ficha):
+    """
+    Agrupa las fechas de una ficha según la descripción del tiempo.
+
+    Devuelve un diccionario con una lista de fechas para cada descripción.
+    """
+    grupos = {}
+    for dia in ficha["dias"]:
+        descripcion = dia["tiempo"]
+        if descripcion not in grupos:
+            grupos[descripcion] = []
+        grupos[descripcion].append(dia["fecha"])
+    return grupos
+
+
+def ranking(ciudades):
+    """
+    Ordena las fichas recibidas de mayor a menor temperatura media.
+
+    Devuelve una lista nueva y deja intacta la lista original.
+    """
+    return sorted(ciudades, key=temperatura_media, reverse=True)
+
+
+def buscar_dias(ficha, texto):
+    """
+    Busca un fragmento en las descripciones del tiempo de una ficha.
+
+    Recibe la ficha y el texto y devuelve (hay_resultados, lista_de_dias).
+    La búsqueda ignora mayúsculas y un texto vacío encuentra todos los días.
+    """
+    resultados = []
+    texto = texto.strip().lower()
+    for dia in ficha["dias"]:
+        if texto in dia["tiempo"].lower():
+            resultados.append(dia)
+    return len(resultados) > 0, resultados
+
+
+def mostrar_ranking(ordenadas):
+    """
+    Muestra las fichas recibidas en el orden de su ranking.
+
+    Recibe la lista ordenada e imprime sus cálculos semanales. Devuelve None.
+    """
+    print("\nRANKING POR TEMPERATURA MEDIA DE LA SEMANA")
+    print("-" * 96)
+    for i in range(len(ordenadas)):
+        ficha = ordenadas[i]
+        minima, maxima = extremos_semana(ficha)
+        posicion = str(i + 1) + ". "
+        nombre = ficha["nombre"].ljust(25)
+        media = str(temperatura_media(ficha)).rjust(5)
+        minima = str(minima).rjust(5)
+        maxima = str(maxima).rjust(5)
+        lluvia = str(lluvia_total(ficha)).rjust(5)
+        print(f"{posicion}{nombre} media {media} °C | mín {minima} | máx {maxima} | lluvia {lluvia} mm")
+    return None
+
+
+def mostrar_resumen(ordenadas, no_encontradas):
+    """
+    Muestra las ciudades destacadas y la agrupación del tiempo de la más cálida.
+
+    Recibe el ranking no vacío y los nombres fallidos. Devuelve None.
+    """
+    calida = ordenadas[0]
+    fria = ordenadas[-1]
+    lluviosa = ordenadas[0]
+    for ficha in ordenadas:
+        if lluvia_total(ficha) > lluvia_total(lluviosa):
+            lluviosa = ficha
+    fecha, lluvia = dia_mas_lluvioso(lluviosa)
+
+    print("\nRESUMEN")
+    print(f"Obtenidas: {len(ordenadas)} | No encontradas: {no_encontradas}")
+    print(f"Más cálida: {calida['nombre']} ({temperatura_media(calida)} °C)")
+    print(f"Más fría: {fria['nombre']} ({temperatura_media(fria)} °C)")
+    print(f"Más lluviosa: {lluviosa['nombre']} ({lluvia_total(lluviosa)} mm)")
+    print(f"Día más lluvioso en {lluviosa['nombre']}: {fecha} ({lluvia} mm)")
+
+    print(f"\nTIEMPO DURANTE LA SEMANA EN {calida['nombre'].upper()}")
+    grupos = agrupar_por_tiempo(calida)
+    for descripcion in grupos:
+        print(f"{descripcion}: {', '.join(grupos[descripcion])}")
+    return None
+
+
 def main():
     """
-    Pide las ciudades y reúne las fichas de sus previsiones.
+    Consulta las ciudades y coordina el informe de sus previsiones.
 
     No recibe parámetros y devuelve None.
     """
@@ -178,9 +319,20 @@ def main():
         print("ERROR: no se ha obtenido ninguna ciudad. Comprueba la conexión e inténtalo de nuevo.")
         return None
 
-    print(f"\nObtenidas: {len(ciudades)} | No encontradas: {no_encontradas}")
-    for ficha in ciudades:
-        print(f"{ficha['nombre']}: {len(ficha['dias'])} días de previsión.")
+    # Presentar los cálculos y buscar sobre la ciudad que encabeza el ranking.
+    ordenadas = ranking(ciudades)
+    mostrar_ranking(ordenadas)
+    calida = ordenadas[0]
+    texto = input(f"\nBuscar tiempo en {calida['nombre']} (Enter para ver todos los días): ").strip()
+    hay_resultados, dias = buscar_dias(calida, texto)
+    if hay_resultados:
+        fechas = []
+        for dia in dias:
+            fechas.append(dia["fecha"])
+        print(f"Búsqueda «{texto}» en {calida['nombre']}: {len(dias)} día(s) → {', '.join(fechas)}")
+    else:
+        print(f"AVISO: no hay días que coincidan con «{texto}» en {calida['nombre']}.")
+    mostrar_resumen(ordenadas, no_encontradas)
     return None
 
 
